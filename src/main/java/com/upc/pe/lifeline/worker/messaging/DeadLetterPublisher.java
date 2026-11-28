@@ -3,6 +3,7 @@ package com.upc.pe.lifeline.worker.messaging;
 import com.upc.pe.lifeline.worker.application.JobRetryException;
 import com.upc.pe.lifeline.worker.config.WorkerProperties;
 import jakarta.jms.JMSException;
+import jakarta.jms.DeliveryMode;
 import jakarta.jms.MessageProducer;
 import jakarta.jms.Session;
 import jakarta.jms.TextMessage;
@@ -24,6 +25,7 @@ public class DeadLetterPublisher {
 			TextMessage message = session.createTextMessage(body);
 			message.setStringProperty(REASON_PROPERTY, reason);
 			try (MessageProducer producer = session.createProducer(session.createQueue(destination))) {
+				producer.setDeliveryMode(DeliveryMode.PERSISTENT);
 				producer.send(message);
 			}
 		}

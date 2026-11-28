@@ -17,6 +17,9 @@ public class ArtemisListenerConfig {
 			WorkerProperties properties) {
 		DefaultJmsListenerContainerFactory factory = new DefaultJmsListenerContainerFactory();
 		configurer.configure(factory, ConnectionFactoryUnwrapper.unwrapCaching(connectionFactory));
+		// Acknowledge the input and publish to the DLQ in the same local JMS transaction.
+		factory.setSessionTransacted(true);
+		factory.setAutoStartup(false);
 		factory.setConcurrency(properties.concurrency() + "-" + properties.maxConcurrency());
 		return factory;
 	}
